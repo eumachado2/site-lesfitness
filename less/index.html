@@ -10,11 +10,7 @@
 
     <style>
         /* --- RESET E BASE --- */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Montserrat', sans-serif;
@@ -29,7 +25,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px 8%; /* Reduzi um pouco o padding vertical para compensar a logo maior */
+            padding: 10px 8%; 
             background: rgba(0, 0, 0, 0.95);
             position: fixed;
             width: 100%;
@@ -39,202 +35,109 @@
         }
 
         .logo-circular {
-            height: 100px; /* Aumentado de 65px para 100px */
-            width: 100px;  /* Mantendo a proporção 1:1 para o círculo */
-            object-fit: cover;
-            border-radius: 50%;
+            height: 100px; width: 100px;  
+            object-fit: cover; border-radius: 50%;
             border: 2px solid rgb(54, 54, 54);
-            background: #fff;
-            transition: transform 0.3s ease;
+            background: #fff; transition: transform 0.3s ease;
         }
 
-        .logo-circular:hover {
-            transform: scale(1.05); /* Leve efeito de zoom ao passar o mouse */
-        }
+        .logo-circular:hover { transform: scale(1.05); }
 
-        .nav-links {
-            display: flex;
-            list-style: none;
-        }
-
-        .nav-links li {
-            margin-left: 30px;
-        }
-
+        .nav-links { display: flex; list-style: none; }
+        .nav-links li { margin-left: 30px; }
         .nav-links a {
-            text-decoration: none;
-            color: #ffffff;
-            font-weight: 600;
-            font-size: 0.85rem;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            transition: 0.3s;
+            text-decoration: none; color: #ffffff;
+            font-weight: 600; font-size: 0.85rem;
+            letter-spacing: 2px; text-transform: uppercase; transition: 0.3s;
         }
+        .nav-links a:hover { color: #aaa; }
 
-        .nav-links a:hover {
-            color: #aaa;
-        }
-
-        /* --- HERO CARROSSEL --- */
-        .hero-swiper {
-            width: 100%;
-            height: 100vh;
-        }
-
+        /* --- HERO --- */
+        .hero-swiper { width: 100%; height: 100vh; }
         .hero-slide {
-            background-size: cover;
-            background-position: center;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
+            background-size: cover; background-position: center;
+            display: flex; justify-content: center; align-items: center; text-align: center;
         }
-
-        .hero-content {
-            z-index: 10;
-            padding: 0 20px;
-        }
-
+        .hero-content { z-index: 10; padding: 0 20px; }
         .hero-content h1 {
             font-family: 'Playfair Display', serif;
             font-size: clamp(2.5rem, 8vw, 5rem);
-            letter-spacing: 8px;
-            margin-bottom: 20px;
-            text-transform: uppercase;
-            animation: fadeInUp 1s ease;
+            letter-spacing: 8px; margin-bottom: 20px;
+            text-transform: uppercase; animation: fadeInUp 1s ease;
         }
-
         .hero-content p {
-            font-size: 1.1rem;
-            letter-spacing: 4px;
-            font-weight: 300;
-            margin-bottom: 35px;
-            text-transform: uppercase;
+            font-size: 1.1rem; letter-spacing: 4px;
+            font-weight: 300; margin-bottom: 35px; text-transform: uppercase;
         }
-
         .btn-shop {
-            display: inline-block;
-            padding: 18px 55px;
-            border: 1px solid #fff;
-            color: #fff;
-            text-decoration: none;
-            font-weight: 600;
-            letter-spacing: 3px;
-            font-size: 0.8rem;
-            transition: 0.4s;
+            display: inline-block; padding: 18px 55px; border: 1px solid #fff;
+            color: #fff; text-decoration: none; font-weight: 600;
+            letter-spacing: 3px; font-size: 0.8rem; transition: 0.4s;
         }
+        .btn-shop:hover { background: #fff; color: #000; }
 
-        .btn-shop:hover {
-            background: #fff;
-            color: #000;
-            box-shadow: 0 0 20px rgba(255,255,255,0.2);
-        }
-
-        /* --- GRADE DE PRODUTOS --- */
-        .products {
-            padding: 100px 8%;
-            text-align: center;
-        }
-
+        /* --- PRODUTOS E ESTRELAS --- */
+        .products { padding: 100px 8% 50px; text-align: center; }
         .products h2 {
             font-family: 'Playfair Display', serif;
-            font-size: 2.5rem;
-            margin-bottom: 60px;
-            letter-spacing: 3px;
-            text-transform: uppercase;
+            font-size: 2.5rem; margin-bottom: 60px;
+            letter-spacing: 3px; text-transform: uppercase;
         }
-
         .product-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
             gap: 40px;
         }
-
         .product-card {
-            background: #0a0a0a;
-            padding: 0;
-            text-align: left;
+            background: #0a0a0a; border: 1px solid #1a1a1a;
             transition: 0.4s;
-            border: 1px solid #1a1a1a;
         }
+        .product-img-container { width: 100%; height: 450px; overflow: hidden; }
+        .product-img { width: 100%; height: 100%; object-fit: cover; transition: 0.8s; }
+        .product-card:hover .product-img { transform: scale(1.1); }
+        .product-info { padding: 20px; }
 
-        .product-img-container {
-            width: 100%;
-            height: 450px;
-            overflow: hidden;
-            background-color: #1a1a1a;
-        }
+        /* Estilo das Estrelas */
+        .stars { color: #ffcc00; font-size: 0.9rem; margin-bottom: 10px; }
+        .rating-count { color: #555; font-size: 0.75rem; margin-left: 5px; }
 
-        .product-img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.8s ease;
-        }
-
-        .product-card:hover .product-img {
-            transform: scale(1.1);
-        }
-
-        .product-info {
-            padding: 20px;
-        }
-
-        .product-card h3 {
-            font-size: 0.9rem;
-            letter-spacing: 1px;
-            margin-bottom: 8px;
-            text-transform: uppercase;
-        }
-
-        .price {
-            color: #ccc;
-            font-size: 1.1rem;
-            margin-bottom: 20px;
-        }
-
+        .product-card h3 { font-size: 0.9rem; letter-spacing: 1px; margin-bottom: 8px; text-transform: uppercase; }
+        .price { color: #ccc; font-size: 1.1rem; margin-bottom: 20px; }
         .btn-add {
-            width: 100%;
-            padding: 15px;
-            background: #fff;
-            color: #000;
-            border: none;
-            cursor: pointer;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            transition: 0.3s;
+            display: block; text-align: center; text-decoration: none;
+            width: 100%; padding: 15px; background: #fff; color: #000;
+            font-weight: 700; text-transform: uppercase; transition: 0.3s;
         }
+        .btn-add:hover { background: #888; color: #fff; }
 
-        .btn-add:hover {
-            background: #888;
-            color: #fff;
+        /* --- SEÇÃO DE DEPOIMENTOS (NOVO) --- */
+        .testimonials { padding: 80px 8%; background: #050505; text-align: center; }
+        .testimonial-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px; margin-top: 40px;
         }
+        .testimonial-item {
+            background: #0a0a0a; padding: 30px; border-radius: 4px;
+            border: 1px solid #111;
+        }
+        .testimonial-item p { font-style: italic; color: #bbb; font-size: 0.9rem; margin-bottom: 15px; }
+        .testimonial-item span { font-weight: 600; font-size: 0.8rem; text-transform: uppercase; color: #fff; }
 
         footer {
-            padding: 60px;
-            text-align: center;
-            background: #050505;
-            color: #444;
-            border-top: 1px solid #111;
-            font-size: 0.8rem;
-            letter-spacing: 1px;
+            padding: 60px; text-align: center; background: #000;
+            color: #444; border-top: 1px solid #111; font-size: 0.8rem;
         }
 
-        /* Animações */
         @keyframes fadeInUp {
             from { opacity: 0; transform: translateY(30px); }
             to { opacity: 1; transform: translateY(0); }
         }
-
-        /* Ajustes Swiper */
-        .swiper-button-next, .swiper-button-prev { color: #fff !important; }
-        .swiper-pagination-bullet { background: #fff !important; }
     </style>
 </head>
 <body>
 
-    <header>
+<header>
     <nav class="navbar">
         <div class="logo">
             <img src="less.jpg" alt="Lesfitnessmoda Logo" class="logo-circular">
@@ -255,73 +158,82 @@
                 <a href="roupas.html" class="btn-shop">VER COLEÇÃO</a>
             </div>
         </div>
-        <div class="swiper-slide hero-slide" style="background-image: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1506629082955-511b1aa562c8?q=80&w=1500');">
-            <div class="hero-content">
-                <h1>ESTILO E FORÇA</h1>
-                <p>Sinta o conforto da alta qualidade</p>
-                <a href="roupas.html" class="btn-shop">COMPRAR AGORA</a>
+    </div>
+</section>
+
+<section class="products">
+    <h2>Destaques da Coleção</h2>
+    <div class="product-grid">
+        <div class="product-card">
+            <div class="product-img-container">
+                <img src="https://images.unsplash.com/photo-1583454110551-21f2fa2adfcd?q=80&w=600" alt="Top" class="product-img">
+            </div>
+            <div class="product-info">
+                <div class="stars">★★★★★ <span class="rating-count">(48)</span></div>
+                <h3>Top Infinity - Black</h3>
+                <p class="price">R$ 89,90</p>
+                <a href="roupas.html" class="btn-add">Ver no Catálogo</a>
+            </div>
+        </div>
+
+        <div class="product-card">
+            <div class="product-img-container">
+                <img src="https://images.unsplash.com/photo-1594381898411-846e7d193883?q=80&w=600" alt="Legging" class="product-img">
+            </div>
+            <div class="product-info">
+                <div class="stars">★★★★★ <span class="rating-count">(35)</span></div>
+                <h3>Legging Sculpt - White</h3>
+                <p class="price">R$ 129,90</p>
+                <a href="roupas.html" class="btn-add">Ver no Catálogo</a>
+            </div>
+        </div>
+
+        <div class="product-card">
+            <div class="product-img-container">
+                <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=600" alt="Conjunto" class="product-img">
+            </div>
+            <div class="product-info">
+                <div class="stars">★★★★★ <span class="rating-count">(52)</span></div>
+                <h3>Conjunto Minimalist</h3>
+                <p class="price">R$ 199,90</p>
+                <a href="roupas.html" class="btn-add">Ver no Catálogo</a>
             </div>
         </div>
     </div>
-    </section>
-    <section class="products">
-        <h2>Destaques</h2>
-        <div class="product-grid">
-            <div class="product-card">
-                <div class="product-img-container">
-                    <img src="https://images.unsplash.com/photo-1583454110551-21f2fa2adfcd?q=80&w=600" alt="Top" class="product-img">
-                </div>
-                <div class="product-info">
-                    <h3>Top Infinity - Black</h3>
-                    <p class="price">R$ 89,90</p>
-                    <button class="btn-add">Adicionar ao Carrinho</button>
-                </div>
-            </div>
-            <div class="product-card">
-                <div class="product-img-container">
-                    <img src="https://images.unsplash.com/photo-1594381898411-846e7d193883?q=80&w=600" alt="Legging" class="product-img">
-                </div>
-                <div class="product-info">
-                    <h3>Legging Sculpt - White</h3>
-                    <p class="price">R$ 129,90</p>
-                    <button class="btn-add">Adicionar ao Carrinho</button>
-                </div>
-            </div>
-            <div class="product-card">
-                <div class="product-img-container">
-                    <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=600" alt="Conjunto" class="product-img">
-                </div>
-                <div class="product-info">
-                    <h3>Conjunto Minimalist</h3>
-                    <p class="price">R$ 199,90</p>
-                    <button class="btn-add">Adicionar ao Carrinho</button>
-                </div>
-            </div>
+</section>
+
+<section class="testimonials">
+    <h3>O que elas dizem</h3>
+    <div class="testimonial-grid">
+        <div class="testimonial-item">
+            <div class="stars">★★★★★</div>
+            <p>"O tecido é incrível, não fica transparente de jeito nenhum. Amei o top!"</p>
+            <span>— Mariana S.</span>
         </div>
-    </section>
+        <div class="testimonial-item">
+            <div class="stars">★★★★★</div>
+            <p>"Chegou super rápido no Rio. A qualidade do conjunto superou minhas expectativas."</p>
+            <span>— Juliana F.</span>
+        </div>
+        <div class="testimonial-item">
+            <div class="stars">★★★★★</div>
+            <p>"Veste muito bem e modela o corpo. Já quero outras cores!"</p>
+            <span>— Roberta M.</span>
+        </div>
+    </div>
+</section>
 
-    <footer>
-        <p>&copy; 2026 Lesfitnessmoda. Todos os direitos reservados.</p>
-    </footer>
+<footer>
+    <p>&copy; 2026 Lesfitnessmoda. Todos os direitos reservados.</p>
+</footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    <script>
-        const swiper = new Swiper('.hero-swiper', {
-            loop: true,
-            effect: 'fade',
-            autoplay: {
-                delay: 4000,
-                disableOnInteraction: false,
-            },
-            pagination: {
-                el: '.swiper-pagination',
-                clickable: true,
-            },
-            navigation: {
-                nextEl: '.swiper-button-next',
-                prevEl: '.swiper-button-prev',
-            },
-        });
-    </script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+    const swiper = new Swiper('.hero-swiper', {
+        loop: true,
+        effect: 'fade',
+        autoplay: { delay: 4000, disableOnInteraction: false },
+    });
+</script>
 </body>
 </html>

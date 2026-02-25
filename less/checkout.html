@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finalizar Pedido | Lesfitnessmoda</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Montserrat', sans-serif; background-color: #000; color: #fff; padding: 40px 20px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        
+        h1 { font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 30px; text-align: center; }
+        
+        .section { background: #0a0a0a; border: 1px solid #1a1a1a; padding: 25px; border-radius: 8px; margin-bottom: 20px; }
+        h3 { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 20px; color: #888; }
+
+        .input-group { margin-bottom: 15px; }
+        .input-standard {
+            width: 100%; padding: 15px; background: #111; border: 1px solid #333; 
+            color: #fff; border-radius: 4px; font-family: 'Montserrat', sans-serif;
+            margin-top: 8px; outline: none; transition: 0.3s;
+        }
+        .input-standard:focus { border-color: #fff; }
+
+        .option-group { display: flex; flex-direction: column; gap: 12px; }
+        
+        .option-item { position: relative; }
+        .option-item input { position: absolute; opacity: 0; cursor: pointer; }
+        .option-label { 
+            display: block; padding: 15px; border: 1px solid #333; border-radius: 4px; 
+            cursor: pointer; transition: 0.3s; font-size: 0.9rem; 
+        }
+        .option-item input:checked + .option-label { border-color: #fff; background: #fff; color: #000; font-weight: 600; }
+
+        .btn-confirm { 
+            width: 100%; padding: 20px; background: #fff; color: #000; border: none; 
+            font-weight: 700; text-transform: uppercase; letter-spacing: 2px; cursor: pointer; margin-top: 10px;
+            transition: 0.3s;
+        }
+        .btn-confirm:hover { background: #ccc; }
+        
+        .back { display: block; text-align: center; margin-top: 20px; color: #555; text-decoration: none; font-size: 0.8rem; }
+        #campoEndereco { display: none; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Finalizar Pedido</h1>
+
+        <div class="section">
+            <h3>Seus Dados</h3>
+            <div class="input-group">
+                <label style="font-size: 0.7rem; color: #888; text-transform: uppercase;">Nome Completo</label>
+                <input type="text" id="nomeCliente" class="input-standard" placeholder="Digite seu nome...">
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>Meio de Entrega</h3>
+            <div class="option-group">
+                <label class="option-item">
+                    <input type="radio" name="entrega" value="Retirada no Local" checked onclick="toggleEndereco(false)">
+                    <span class="option-label">Retirada no Local (Grátis)</span>
+                </label>
+                <label class="option-item">
+                    <input type="radio" name="entrega" value="Entrega via Motoboy" onclick="toggleEndereco(true)">
+                    <span class="option-label">Entrega via Motoboy</span>
+                </label>
+                <label class="option-item">
+                    <input type="radio" name="entrega" value="Envio pelos Correios" onclick="toggleEndereco(true)">
+                    <span class="option-label">Envio pelos Correios</span>
+                </label>
+            </div>
+
+            <div id="campoEndereco">
+                <label style="font-size: 0.7rem; color: #888; text-transform: uppercase;">Endereço de Entrega</label>
+                <textarea id="enderecoCliente" class="input-standard" rows="3" placeholder="Rua, número, bairro..."></textarea>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>Método de Pagamento</h3>
+            <div class="option-group">
+                <label class="option-item">
+                    <input type="radio" name="pagamento" value="Pix" checked>
+                    <span class="option-label">Pix (Aprovação imediata)</span>
+                </label>
+                <label class="option-item">
+                    <input type="radio" name="pagamento" value="Cartão de Crédito">
+                    <span class="option-label">Cartão de Crédito</span>
+                </label>
+                <label class="option-item">
+                    <input type="radio" name="pagamento" value="Cartão de Débito">
+                    <span class="option-label">Cartão de Débito</span>
+                </label>
+                <label class="option-item">
+                    <input type="radio" name="pagamento" value="Dinheiro">
+                    <span class="option-label">Dinheiro</span>
+                </label>
+            </div>
+        </div>
+
+        <button class="btn-confirm" onclick="enviarTudoWhatsApp()">Confirmar e Enviar Pedido</button>
+        <a href="carrinho.html" class="back">Voltar para a sacola</a>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // CONFIGURAÇÃO DO SEU PROJETO (Substitua pelos seus dados do console)
+        const firebaseConfig = {
+            apiKey: "COLE-AQUI",
+            authDomain: "SEU-PROJETO.firebaseapp.com",
+            projectId: "SEU-PROJETO",
+            storageBucket: "SEU-PROJETO.appspot.com",
+            messagingSenderId: "SEU-ID",
+            appId: "SEU-ID-APP"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Função global para alternar endereço
+        window.toggleEndereco = function(mostrar) {
+            document.getElementById('campoEndereco').style.display = mostrar ? 'block' : 'none';
+        }
+
+        // Função global para salvar e enviar
+        window.enviarTudoWhatsApp = async function() {
+            const nome = document.getElementById('nomeCliente').value;
+            const carrinho = JSON.parse(localStorage.getItem('carrinho') || '[]');
+            const entrega = document.querySelector('input[name="entrega"]:checked').value;
+            const pagamento = document.querySelector('input[name="pagamento"]:checked').value;
+            const endereco = document.getElementById('enderecoCliente').value;
+
+            if (!nome) return alert("Por favor, preencha seu nome.");
+            if (carrinho.length === 0) return alert("Sua sacola está vazia!");
+            if ((entrega !== "Retirada no Local") && !endereco) return alert("Preencha o endereço.");
+
+            try {
+                // 1. Salva no Firebase Firestore
+                const docRef = await addDoc(collection(db, "pedidos"), {
+                    cliente: nome,
+                    itens: carrinho,
+                    entrega: entrega,
+                    endereco: entrega === "Retirada no Local" ? "N/A" : endereco,
+                    pagamento: pagamento,
+                    dataPedido: serverTimestamp()
+                });
+
+                // 2. Monta a mensagem para o WhatsApp
+                let mensagem = `*NOVO PEDIDO - LESFITNESSMODA*\n`;
+                mensagem += `🆔 *Pedido:* ${docRef.id.substring(0,6)}\n`;
+                mensagem += `👤 *Cliente:* ${nome}\n--------------------------\n`;
+                
+                let totalPedido = 0;
+                carrinho.forEach(item => {
+                    mensagem += `• ${item.nome} (${item.tamanho}) - R$ ${item.preco}\n`;
+                    const v = parseFloat(item.preco.toString().replace('R$', '').replace('.', '').replace(',', '.').trim());
+                    totalPedido += v;
+                });
+
+                mensagem += `\n--------------------------\n`;
+                mensagem += `💰 *Total: R$ ${totalPedido.toFixed(2).replace('.', ',')}*`;
+                mensagem += `\n📍 *Entrega:* ${entrega}`;
+                if (entrega !== "Retirada no Local") mensagem += `\n🏠 *End:* ${endereco}`;
+                mensagem += `\n💳 *Pagamento:* ${pagamento}`;
+
+                const fone = "5521999999999"; // SUBSTITUA PELO SEU NÚMERO
+                
+                // Limpa o carrinho e redireciona
+                localStorage.removeItem('carrinho');
+                window.open(`https://wa.me/${fone}?text=${encodeURIComponent(mensagem)}`);
+
+            } catch (error) {
+                console.error("Erro ao salvar no Firebase:", error);
+                alert("Houve um erro ao processar seu pedido no banco de dados.");
+            }
+        }
+    </script>
+</body>
+</html>

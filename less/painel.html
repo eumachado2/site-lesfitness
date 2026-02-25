@@ -6,123 +6,49 @@
     <title>Admin | Lesfitnessmoda</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --primary: #ffffff;
-            --bg: #0a0a0a;
-            --card-bg: #161616;
-            --accent: #ff4757;
-            --input-bg: #000;
-        }
-
-        body { 
-            font-family: 'Montserrat', sans-serif; 
-            background: var(--bg); 
-            color: #fff; 
-            margin: 0;
-            display: flex;
-            min-height: 100vh;
-        }
-
-        /* Sidebar */
-        .sidebar {
-            width: 320px;
-            background: var(--card-bg);
-            padding: 40px 25px;
-            border-right: 1px solid #222;
-            box-shadow: 10px 0 30px rgba(0,0,0,0.5);
-        }
-
+        :root { --primary: #ffffff; --bg: #0a0a0a; --card-bg: #161616; --accent: #ff4757; --input-bg: #000; }
+        body { font-family: 'Montserrat', sans-serif; background: var(--bg); color: #fff; margin: 0; display: flex; min-height: 100vh; }
+        
+        .sidebar { width: 340px; background: var(--card-bg); padding: 40px 25px; border-right: 1px solid #222; box-shadow: 10px 0 30px rgba(0,0,0,0.5); height: 100vh; overflow-y: auto; position: sticky; top: 0; }
         h2 { font-size: 1.1rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 30px; border-left: 3px solid #fff; padding-left: 10px; }
-
+        
         .form-group { margin-bottom: 20px; }
         label { display: block; font-size: 0.65rem; text-transform: uppercase; color: #888; margin-bottom: 8px; font-weight: 600; }
         
-        input[type="text"] { 
-            width: 100%; padding: 14px; background: var(--input-bg); border: 1px solid #333; 
-            color: #fff; border-radius: 6px; box-sizing: border-box; transition: 0.3s;
+        input[type="text"], textarea { width: 100%; padding: 14px; background: var(--input-bg); border: 1px solid #333; color: #fff; border-radius: 6px; box-sizing: border-box; transition: 0.3s; font-family: inherit; }
+        input:focus, textarea:focus { border-color: #fff; outline: none; }
+
+        .size-selector { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+        .btn-size-opt { 
+            padding: 10px; min-width: 45px; background: #000; border: 1px solid #333; 
+            color: #fff; cursor: pointer; font-weight: 600; border-radius: 4px; transition: 0.2s;
         }
-        input:focus { border-color: #fff; outline: none; }
+        .btn-size-opt.selected { background: #fff; color: #000; border-color: #fff; }
 
-        /* --- BOTÃO DE UPLOAD CUSTOMIZADO --- */
-        .upload-container {
-            position: relative;
-            width: 100%;
-            height: 120px;
-            border: 2px dashed #333;
-            border-radius: 8px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: 0.3s;
-            background: #0d0d0d;
-            overflow: hidden;
+        /* --- NOVO SISTEMA DE MULTI-UPLOAD --- */
+        .upload-container { 
+            width: 100%; min-height: 120px; border: 2px dashed #333; border-radius: 8px; 
+            display: flex; flex-wrap: wrap; gap: 10px; padding: 10px; align-items: center; 
+            justify-content: center; cursor: pointer; background: #0d0d0d; position: relative;
         }
+        #foto-input { position: absolute; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 10; }
+        
+        .preview-wrapper { display: flex; flex-wrap: wrap; gap: 8px; z-index: 5; }
+        .preview-item { width: 60px; height: 75px; border-radius: 4px; object-fit: cover; border: 1px solid #444; }
+        .upload-msg { font-size: 0.7rem; color: #666; text-align: center; }
 
-        .upload-container:hover { border-color: #fff; background: #111; }
-
-        .upload-container span { font-size: 0.7rem; color: #666; text-transform: uppercase; margin-top: 10px; }
-
-        /* Esconde o input original */
-        #foto-input {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            opacity: 0;
-            cursor: pointer;
-        }
-
-        #preview-img {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: none;
-            z-index: 2;
-        }
-
-        .icon-upload {
-            font-size: 24px;
-            margin-bottom: 5px;
-        }
-
-        /* Botão de Envio */
-        button.main-btn { 
-            width: 100%; padding: 16px; background: var(--primary); color: #000; 
-            border: none; font-weight: 800; cursor: pointer; text-transform: uppercase;
-            letter-spacing: 2px; border-radius: 6px; margin-top: 10px; transition: 0.3s;
-        }
-        button.main-btn:hover { background: #ddd; transform: translateY(-2px); }
-
-        /* Área de Listagem */
+        button.main-btn { width: 100%; padding: 16px; background: var(--primary); color: #000; border: none; font-weight: 800; cursor: pointer; text-transform: uppercase; letter-spacing: 2px; border-radius: 6px; margin-top: 10px; transition: 0.3s; }
+        button.main-btn:hover { background: #ddd; }
+        
         .content { flex: 1; padding: 50px; overflow-y: auto; }
-        .grid-admin {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 25px;
-        }
-
-        .card-mini {
-            background: var(--card-bg);
-            border-radius: 10px;
-            overflow: hidden;
-            border: 1px solid #222;
-            transition: 0.3s;
-        }
-        .card-mini:hover { border-color: #444; }
+        .grid-admin { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 25px; }
+        .card-mini { background: var(--card-bg); border-radius: 10px; overflow: hidden; border: 1px solid #222; }
         .card-mini img { width: 100%; height: 180px; object-fit: cover; }
         .card-mini-info { padding: 15px; }
         .card-mini-info b { display: block; font-size: 0.9rem; text-transform: uppercase; margin-bottom: 5px; }
-        .card-mini-info span { color: #888; font-size: 0.85rem; }
         
-        .btn-del {
-            background: none; color: var(--accent); border: 1px solid var(--accent); 
-            padding: 8px; border-radius: 4px; cursor: pointer; font-size: 0.65rem;
-            width: 100%; margin-top: 12px; font-weight: 600; transition: 0.3s;
-        }
-        .btn-del:hover { background: var(--accent); color: white; }
-
+        .btn-view { background: #333; color: white; border: none; width: 100%; padding: 10px; margin-top: 5px; cursor: pointer; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; }
+        .btn-del { background: none; color: var(--accent); border: 1px solid var(--accent); padding: 8px; border-radius: 4px; cursor: pointer; font-size: 0.65rem; width: 100%; margin-top: 12px; font-weight: 600; }
     </style>
 </head>
 <body>
@@ -130,23 +56,29 @@
     <div class="sidebar">
         <h2>Painel Lesfitness</h2>
         
+        <div class="form-group"><label>Nome da Peça</label><input type="text" id="nome" placeholder="Ex: Legging Sculp"></div>
+        <div class="form-group"><label>Preço (R$)</label><input type="text" id="preco" placeholder="189,90"></div>
+        <div class="form-group"><label>Cor</label><input type="text" id="cor" placeholder="Ex: Grafite"></div>
+        
         <div class="form-group">
-            <label>Nome da Peça</label>
-            <input type="text" id="nome" placeholder="Ex: Top Infinity White">
+            <label>Selecione os Tamanhos</label>
+            <div class="size-selector">
+                <button type="button" class="btn-size-opt" onclick="toggleSize(this)">P</button>
+                <button type="button" class="btn-size-opt" onclick="toggleSize(this)">M</button>
+                <button type="button" class="btn-size-opt" onclick="toggleSize(this)">G</button>
+                <button type="button" class="btn-size-opt" onclick="toggleSize(this)">Único</button>
+            </div>
         </div>
 
-        <div class="form-group">
-            <label>Preço (R$)</label>
-            <input type="text" id="preco" placeholder="129,90">
-        </div>
+        <div class="form-group"><label>Descrição</label><textarea id="descricao" rows="3"></textarea></div>
 
         <div class="form-group">
-            <label>Imagem do Produto</label>
-            <div class="upload-container" id="drop-area">
-                <div class="icon-upload">📷</div>
-                <span>Clique para selecionar</span>
-                <img id="preview-img">
-                <input type="file" id="foto-input" accept="image/*">
+            <label>Imagens (Selecione várias)</label>
+            <div class="upload-container">
+                <input type="file" id="foto-input" accept="image/*" multiple>
+                <div id="preview-area" class="preview-wrapper">
+                    <div class="upload-msg">📷<br>Arraste ou clique para<br>selecionar várias fotos</div>
+                </div>
             </div>
         </div>
 
@@ -154,72 +86,99 @@
     </div>
 
     <div class="content">
-        <h2 style="border:none; padding:0;">Lançamentos Ativos</h2>
+        <h2>Lançamentos Ativos</h2>
         <div id="grid-produtos" class="grid-admin"></div>
     </div>
 
     <script>
         const fotoInput = document.getElementById('foto-input');
-        const previewImg = document.getElementById('preview-img');
-        const dropArea = document.getElementById('drop-area');
-        let imagemBase64 = "";
+        const previewArea = document.getElementById('preview-area');
+        let listaImagensBase64 = []; // Agora salvamos um array
+        let tamanhosSelecionados = [];
 
-        // Lógica de leitura de imagem
+        function toggleSize(btn) {
+            btn.classList.toggle('selected');
+            const t = btn.innerText;
+            if (btn.classList.contains('selected')) tamanhosSelecionados.push(t);
+            else tamanhosSelecionados = tamanhosSelecionados.filter(item => item !== t);
+        }
+
+        // Lógica para carregar múltiplas imagens
         fotoInput.addEventListener('change', function() {
-            const file = this.files[0];
-            if (file) {
+            const files = Array.from(this.files);
+            previewArea.innerHTML = ""; // Limpa o texto de ajuda
+            listaImagensBase64 = [];
+
+            files.forEach(file => {
                 const reader = new FileReader();
-                reader.onload = function(e) {
-                    imagemBase64 = e.target.result;
-                    previewImg.src = imagemBase64;
-                    previewImg.style.display = 'block';
-                    dropArea.style.borderColor = "#fff";
+                reader.onload = e => {
+                    const b64 = e.target.result;
+                    listaImagensBase64.push(b64);
+                    
+                    // Cria a miniatura no painel
+                    const img = document.createElement('img');
+                    img.src = b64;
+                    img.className = 'preview-item';
+                    previewArea.appendChild(img);
                 }
                 reader.readAsDataURL(file);
-            }
+            });
         });
 
         function salvarProduto() {
             const nome = document.getElementById('nome').value;
             const preco = document.getElementById('preco').value;
+            const cor = document.getElementById('cor').value;
+            const descricao = document.getElementById('descricao').value;
 
-            if(!nome || !preco || !imagemBase64) {
-                return alert("Preencha o nome, preço e escolha uma foto!");
-            }
+            if(!nome || !preco || listaImagensBase64.length === 0) return alert("Preencha os dados e coloque ao menos 1 foto!");
 
             const produtos = JSON.parse(localStorage.getItem('meusProdutos') || '[]');
-            produtos.push({ nome, preco, imagem: imagemBase64 });
-            localStorage.setItem('meusProdutos', JSON.stringify(produtos));
             
-            alert("Produto lançado!");
+            produtos.push({ 
+                nome, 
+                preco, 
+                cor, 
+                tamanhos: tamanhosSelecionados.join(','), 
+                descricao, 
+                imagem: listaImagensBase64[0], // A primeira será a principal
+                fotosExtras: listaImagensBase64 // Aqui vão todas
+            });
+            
+            localStorage.setItem('meusProdutos', JSON.stringify(produtos));
+            alert("Sucesso! Produto com galeria ativado.");
             location.reload();
+        }
+
+        function irParaProduto(index) {
+            const produtos = JSON.parse(localStorage.getItem('meusProdutos') || '[]');
+            localStorage.setItem('produtoAtual', JSON.stringify(produtos[index]));
+            window.location.href = 'roupas.html';
         }
 
         function carregarAdmin() {
             const produtos = JSON.parse(localStorage.getItem('meusProdutos') || '[]');
-            const grid = document.getElementById('grid-produtos');
-            
-            grid.innerHTML = produtos.map((p, index) => `
+            document.getElementById('grid-produtos').innerHTML = produtos.map((p, index) => `
                 <div class="card-mini">
                     <img src="${p.imagem}">
                     <div class="card-mini-info">
                         <b>${p.nome}</b>
                         <span>R$ ${p.preco}</span>
-                        <button class="btn-del" onclick="remover(${index})">REMOVER PRODUTO</button>
+                        <button class="btn-view" onclick="irParaProduto(${index})">Ver na Loja</button>
+                        <button class="btn-del" onclick="remover(${index})">REMOVER</button>
                     </div>
                 </div>
             `).join('');
         }
 
         function remover(index) {
-            if(confirm("Deseja apagar este produto da loja?")) {
-                const produtos = JSON.parse(localStorage.getItem('meusProdutos') || '[]');
-                produtos.splice(index, 1);
-                localStorage.setItem('meusProdutos', JSON.stringify(produtos));
+            if(confirm("Remover produto?")) {
+                const p = JSON.parse(localStorage.getItem('meusProdutos'));
+                p.splice(index, 1);
+                localStorage.setItem('meusProdutos', JSON.stringify(p));
                 carregarAdmin();
             }
         }
-
         carregarAdmin();
     </script>
 </body>

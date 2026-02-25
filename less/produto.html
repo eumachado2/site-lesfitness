@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes | Lesfitnessmoda</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Montserrat', sans-serif; 
+            background-color: #000; 
+            color: #fff; 
+            padding-top: 40px;
+            line-height: 1.6;
+        }
+
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 40px 20px; 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 60px; 
+            align-items: start;
+        }
+
+        /* --- CARROSSEL DE IMAGEM --- */
+        .product-gallery {
+            position: sticky;
+            top: 40px;
+        }
+
+        .main-slider {
+            position: relative;
+            width: 100%;
+            background: #111;
+            border: 1px solid #1a1a1a;
+            border-radius: 4px;
+            overflow: hidden;
+            aspect-ratio: 3/4; /* Proporção de foto de moda */
+        }
+
+        .main-slider img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: opacity 0.4s ease;
+        }
+
+        /* Setas do Carrossel */
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            z-index: 10;
+            transition: 0.3s;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 10px;
+        }
+
+        .nav-btn:hover { background: #fff; color: #000; }
+        .prev-btn { left: 0; }
+        .next-btn { right: 0; }
+
+        /* Miniaturas abaixo */
+        .thumb-bar {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+
+        .thumb-item {
+            width: 60px;
+            height: 80px;
+            object-fit: cover;
+            cursor: pointer;
+            border: 1px solid #333;
+            opacity: 0.5;
+            transition: 0.3s;
+        }
+
+        .thumb-item.active {
+            opacity: 1;
+            border-color: #fff;
+        }
+
+        /* --- DETALHES --- */
+        .back-link { 
+            display: inline-block; 
+            margin-bottom: 25px; 
+            color: #666; 
+            text-decoration: none; 
+            font-size: 0.7rem; 
+            letter-spacing: 2px; 
+            font-weight: 600;
+        }
+
+        .product-details h1 { 
+            font-family: 'Playfair Display', serif; 
+            font-size: 3rem; 
+            margin-bottom: 10px; 
+        }
+
+        .cor-tag { color: #888; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 3px; margin-bottom: 15px; display: block; }
+        
+        .price { font-size: 1.6rem; font-weight: 300; margin-bottom: 40px; border-bottom: 1px solid #1a1a1a; padding-bottom: 20px;}
+
+        .description h3 { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; color: #555; margin-bottom: 10px; }
+        .description p { color: #aaa; font-size: 0.95rem; margin-bottom: 40px; }
+
+        .size-buttons { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 40px;}
+
+        .size-btn { 
+            width: 55px; height: 55px; border: 1px solid #333; 
+            background: none; color: #fff; cursor: pointer; transition: 0.3s; 
+        }
+
+        .size-btn.active { background: #fff; color: #000; border-color: #fff; }
+
+        .btn-add-cart { 
+            width: 100%; padding: 22px; background: #fff; color: #000; border: none; 
+            font-weight: 700; text-transform: uppercase; cursor: pointer; letter-spacing: 3px;
+        }
+
+        @media (max-width: 850px) { 
+            .container { grid-template-columns: 1fr; padding: 20px; } 
+            .product-gallery { position: relative; top: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="product-gallery">
+            <a href="javascript:history.back()" class="back-link">← VOLTAR</a>
+            <div class="main-slider">
+                <button class="nav-btn prev-btn" onclick="mudarFoto(-1)">&#10094;</button>
+                <img id="mainImg" src="" alt="Produto">
+                <button class="nav-btn next-btn" onclick="mudarFoto(1)">&#10095;</button>
+            </div>
+            <div class="thumb-bar" id="thumbBar"></div>
+        </div>
+        
+        <div class="product-details">
+            <h1 id="pNome">Carregando...</h1>
+            <span class="cor-tag" id="pCor">---</span>
+            <p class="price" id="pPreco">R$ 0,00</p>
+            
+            <div class="description">
+                <h3>Detalhes</h3>
+                <p id="pDesc">Descrição do produto...</p>
+            </div>
+
+            <div class="options">
+                <h3>Selecione o Tamanho</h3>
+                <div class="size-buttons" id="areaTamanhos"></div>
+            </div>
+
+            <button class="btn-add-cart" onclick="adicionarFinal()">Adicionar à Sacola</button>
+        </div>
+    </div>
+
+    <script>
+        const dados = JSON.parse(localStorage.getItem('produtoAtual'));
+        let fotos = [];
+        let fotoAtualIndex = 0;
+        let tamanhoSelecionado = "";
+
+        if (dados) {
+            document.getElementById('pNome').innerText = dados.nome;
+            document.getElementById('pCor').innerText = "COR: " + (dados.cor || "---");
+            document.getElementById('pPreco').innerText = "R$ " + dados.preco;
+            document.getElementById('pDesc').innerText = dados.descricao || "Peça exclusiva da nova coleção.";
+
+            // Configurar fotos (Galeria)
+            // Usamos fotosExtras se existirem, senão apenas a imagem principal
+            fotos = dados.fotosExtras || [dados.imagem];
+            atualizarSlide();
+            gerarThumbnails();
+
+            // Configurar tamanhos
+            if(dados.tamanhos) {
+                const area = document.getElementById('areaTamanhos');
+                area.innerHTML = dados.tamanhos.split(',').map(t => `
+                    <button class="size-btn" onclick="selectSize(this)">${t.trim()}</button>
+                `).join('');
+            }
+        }
+
+        function atualizarSlide() {
+            const imgElement = document.getElementById('mainImg');
+            imgElement.style.opacity = 0;
+            setTimeout(() => {
+                imgElement.src = fotos[fotoAtualIndex];
+                imgElement.style.opacity = 1;
+            }, 200);
+            
+            // Atualiza classe ativa nas thumbs
+            document.querySelectorAll('.thumb-item').forEach((thumb, idx) => {
+                thumb.classList.toggle('active', idx === fotoAtualIndex);
+            });
+        }
+
+        function mudarFoto(direcao) {
+            fotoAtualIndex += direcao;
+            if (fotoAtualIndex >= fotos.length) fotoAtualIndex = 0;
+            if (fotoAtualIndex < 0) fotoAtualIndex = fotos.length - 1;
+            atualizarSlide();
+        }
+
+        function gerarThumbnails() {
+            const bar = document.getElementById('thumbBar');
+            bar.innerHTML = fotos.map((f, idx) => `
+                <img src="${f}" class="thumb-item ${idx === 0 ? 'active' : ''}" 
+                     onclick="fotoAtualIndex = ${idx}; atualizarSlide();">
+            `).join('');
+        }
+
+        function selectSize(btn) {
+            document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            tamanhoSelecionado = btn.innerText;
+        }
+
+        function adicionarFinal() {
+    if (!tamanhoSelecionado) return alert("Por favor, selecione um tamanho.");
+
+    // Pega o carrinho atual ou cria um vazio
+    const carrinho = JSON.parse(localStorage.getItem('carrinho') || '[]');
+
+    // Cria o objeto do item para a sacola
+    const novoItem = {
+        id: Date.now(), // ID único para remover depois
+        nome: dados.nome,
+        preco: dados.preco,
+        imagem: dados.imagem,
+        tamanho: tamanhoSelecionado,
+        cor: dados.cor || "Padrão"
+    };
+
+    // Adiciona ao carrinho
+    carrinho.push(novoItem);
+    localStorage.setItem('carrinho', JSON.stringify(carrinho));
+
+    // Redireciona para a página da sacola
+    window.location.href = 'carrinho.html';
+}
+    </script>
+</body>
+</html>
